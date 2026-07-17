@@ -1,0 +1,17 @@
+{
+  "name": "packs-backend",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Server-authoritative backend for PACKS — wallet auth, ledger, on-chain settlement",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0"
+  }
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- PACKS master mark: a dollar sign built from trading cards -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0d9a0"/>
+      <stop offset=".45" stop-color="#d4af6a"/>
+      <stop offset="1" stop-color="#a8842e"/>
+    </linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e6d4e"/>
+      <stop offset=".5" stop-color="#1d4a37"/>
+      <stop offset="1" stop-color="#0f2e21"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the bar: one gold card through the center -->
+  <rect x="44" y="3" width="12" height="94" rx="5" fill="url(#gold)" stroke="#8a6a24" stroke-width="1.4"/>
+
+  <!-- the S: five emerald cards with gold edges laid along the curve -->
+  <g fill="url(#em)" stroke="url(#gold)" stroke-width="2.6" stroke-linejoin="round">
+    <rect x="47" y="8"  width="30" height="19" rx="4.5" transform="rotate(-14 62 17.5)"/>
+    <rect x="22" y="16" width="30" height="19" rx="4.5" transform="rotate(24 37 25.5)"/>
+    <rect x="35" y="40" width="30" height="19" rx="4.5" transform="rotate(-24 50 49.5)"/>
+    <rect x="48" y="64" width="30" height="19" rx="4.5" transform="rotate(24 63 73.5)"/>
+    <rect x="23" y="72" width="30" height="19" rx="4.5" transform="rotate(-14 38 81.5)"/>
+  </g>
+
+  <!-- pip: tiny diamond on the middle card -->
+  <path d="M50 45.4 54.2 49.5 50 53.6 45.8 49.5Z" fill="url(#gold)"/>
+</svg>

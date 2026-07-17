@@ -1,0 +1,40 @@
+{
+  "chainId": 4663,
+  "PacksVault": "0xAB8480c3eD8b1A2577d426d1498A4D307e38ce3b",
+  "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  "poolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
+  "deployer": "0x8aC63BBf570E191912a6DBC40c964915Cd23C41d",
+  "tiers": {
+    "trenches": [
+      0,
+      1,
+      50
+    ],
+    "common": [
+      1,
+      10,
+      500
+    ],
+    "preferred": [
+      2,
+      25,
+      730
+    ],
+    "degen": [
+      3,
+      50,
+      1200
+    ],
+    "founders": [
+      4,
+      100,
+      2500
+    ],
+    "gigachad": [
+      5,
+      1000,
+      25000
+    ]
+  },
+  "deployBlock": 11995015
+}

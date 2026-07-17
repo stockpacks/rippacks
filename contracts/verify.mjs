@@ -1,0 +1,18 @@
+import { ethers } from 'ethers';
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync('../backend/.env','utf8').split('\n').filter(l=>l.includes('=')).map(l=>{const i=l.indexOf('=');return [l.slice(0,i).trim(), l.slice(i+1).trim()];}));
+const provider = new ethers.JsonRpcProvider(env.RPC_URL, { chainId: 4663, name: 'rh' });
+const VAULT = '0xaa74a014B2c1c1e5e405d671a731fe5Eb7C4C86f';
+const abi = JSON.parse(fs.readFileSync('out/PacksVault.abi.json'));
+const v = new ethers.Contract(VAULT, abi, provider);
+const code = await provider.getCode(VAULT);
+console.log('contract code:', code.length > 3 ? (code.length-2)/2 + ' bytes ✓' : 'NO CODE ✗');
+console.log('owner :', await v.owner());
+console.log('keeper:', await v.keeper());
+console.log('usdg  :', await v.usdg());
+console.log('poolManager:', await v.poolManager());
+console.log('tier prices: preferred($25)=', (await v.tierPrice(2)).toString(), ' gigachad($1000)=', (await v.tierPrice(5)).toString());
+const b8 = t => '0x' + Buffer.from(t).toString('hex').padEnd(16,'0');
+const nvda = await v.stockPool(b8('NVDA'));
+console.log('NVDA pool:', nvda.token, 'fee', nvda.fee.toString(), 'set', nvda.set);
+console.log('houseFloat:', (await v.houseFloat()).toString());

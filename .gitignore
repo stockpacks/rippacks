@@ -1,0 +1,34 @@
+# ── secrets (NEVER commit) ──
+.env
+.env.*
+*.pem
+*.key
+
+# ── local state / user data (transfer separately, don't version) ──
+backend/packs.db
+backend/packs.db-wal
+backend/packs.db-shm
+backend/keeper-state.json
+
+# ── deps / build ──
+node_modules/
+**/node_modules/
+dist/
+build/
+
+# ── large local backups ──
+_video_backups/
+
+# ── os / editor cruft ──
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# local GitHub token for git ops (never commit)
+.gittoken*
+
+# runtime announcement state (set via announce.mjs)
+backend/announce.json
+backend/boosts.json

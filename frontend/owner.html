@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PACKS · Owner Console</title>
+<script src="vendor/ethers.min.js"></script>
+<style>
+  :root { --bg:#0b0e0c; --card:#14181f; --border:#262c36; --text:#e8ecef; --muted:#8b929c; --gold:#ffd257; --green:#4fae7d; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #14201a, var(--bg)); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh; }
+  .wrap { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .brand { font-weight:900; letter-spacing:.02em; font-size:20px; }
+  .brand b { color:var(--gold); }
+  .eyebrow { font-size:11px; letter-spacing:.22em; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); padding:10px 16px; font-weight:700; }
+  button.gold { background:var(--gold); color:#1a1405; border:0; }
+  button:disabled { opacity:.5; cursor:default; }
+  .locked, .console { display:none; }
+  .locked { text-align:center; padding:60px 20px; color:var(--muted); }
+  .locked h2 { color:var(--text); }
+  .lock-ico { font-size:44px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:22px 0; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .stat .k { font-size:12px; color:var(--muted); letter-spacing:.04em; }
+  .stat .v { font-size:1.8rem; font-weight:800; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .stat.float { border-color:rgba(255,210,87,.4); background:linear-gradient(180deg,rgba(255,210,87,.09),rgba(255,210,87,.02)); }
+  .stat.float .v { color:var(--gold); }
+  .solv { display:flex; align-items:center; gap:8px; font-weight:700; }
+  .ok { color:var(--green); } .bad { color:var(--red); }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-top:8px; }
+  .panel h3 { margin:0 0 4px; }
+  .panel p { color:var(--muted); font-size:13px; margin:0 0 16px; line-height:1.5; }
+  .skim { display:flex; gap:10px; }
+  .skim input { flex:1; background:#0c1016; border:1px solid var(--border); border-radius:10px; color:var(--text); padding:11px 14px; font:inherit; }
+  .muted { color:var(--muted); } .addr { font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); }
+  .msg { margin-top:14px; font-size:13px; min-height:18px; }
+  .note { font-size:12px; color:var(--muted); margin-top:26px; line-height:1.6; border-top:1px solid var(--border); padding-top:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="eyebrow">Owner Console</div><div class="brand">$<b>PACKS</b> Vault</div></div>
+    <button id="connectBtn" class="gold">Connect owner wallet</button>
+  </div>
+
+  <div class="locked" id="locked">
+    <div class="lock-ico">🔒</div>
+    <h2 id="lockTitle">Owner only</h2>
+    <p id="lockMsg">Connect the owner wallet to view the console. Nothing here can move funds unless the connected wallet is the on-chain owner — the contract enforces it.</p>
+  </div>
+
+  <div class="console" id="console">
+    <div class="grid">
+      <div class="stat"><div class="k">Total in vault</div><div class="v" id="sBalance">—</div></div>
+      <div class="stat float"><div class="k">House float (your profit)</div><div class="v" id="sFloat">—</div></div>
+      <div class="stat"><div class="k">Owed to players (claimable)</div><div class="v" id="sClaim">—</div></div>
+      <div class="stat"><div class="k">Packs opened</div><div class="v" id="sPacks">—</div></div>
+    </div>
+    <div class="stat" style="margin-bottom:18px"><div class="k">Solvency</div><div class="v solv" id="sSolv" style="font-size:1.2rem">—</div></div>
+
+    <div class="panel">
+      <h3>Skim house profit</h3>
+      <p>Withdraw from the house float to your wallet. The contract will reject anything above the float, so player funds can never be touched. Leave a healthy buffer for payouts.</p>
+      <div class="skim">
+        <input id="skimAmt" type="number" step="0.01" placeholder="amount (blank = all float)">
+        <button id="skimBtn" class="gold">Withdraw →</button>
+      </div>
+      <div class="msg muted" id="msg"></div>
+    </div>
+
+    <div class="note">
+      Vault <span class="addr" id="vaultAddr"></span> · owner <span class="addr" id="ownerAddr"></span><br>
+      This page is unlinked and wallet-gated, but the real lock is the contract's <code>onlyOwner</code> — viewing is harmless, withdrawing requires the owner key.
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const API = (location.hostname==='127.0.0.1'||location.hostname==='localhost') ? 'http://127.0.0.1:8787' : location.origin+'/api';
+const VAULT = '0xAB8480c3eD8b1A2577d426d1498A4D307e38ce3b';
+const RH = { chainId:'0x1237', chainName:'Robinhood Chain', nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18}, rpcUrls:['https://rpc.mainnet.chain.robinhood.com'], blockExplorerUrls:['https://robinhoodchain.blockscout.com'] };
+const ABI = ['function ownerWithdraw(uint256 amt, address to)','function owner() view returns (address)','function houseFloat() view returns (uint256)'];
+const $ = id => document.getElementById(id);
+const money = n => '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let account = null, ownerAddr = null;
+
+async function refresh() {
+  const s = await fetch(API+'/vault/stats').then(r=>r.json()).catch(()=>null);
+  if (!s || s.error) return;
+  ownerAddr = s.owner;
+  $('sBalance').textContent = money(s.balance);
+  $('sFloat').textContent = money(s.houseFloat);
+  $('sClaim').textContent = money(s.totalClaimable);
+  $('sPacks').textContent = s.packsOpened;
+  const solvent = s.balance >= s.totalClaimable;
+  $('sSolv').innerHTML = solvent ? `<span class="ok">● solvent</span> — ${money(s.balance)} held vs ${money(s.totalClaimable)} owed`
+                                 : `<span class="bad">● INSOLVENT</span> — needs ${money(s.totalClaimable - s.balance)} more`;
+  $('vaultAddr').textContent = s.vault; $('ownerAddr').textContent = s.owner;
+  gate();
+}
+function gate() {
+  const isOwner = account && ownerAddr && account.toLowerCase() === ownerAddr.toLowerCase();
+  $('console').style.display = isOwner ? 'block' : 'none';
+  $('locked').style.display = isOwner ? 'none' : 'block';
+  if (account && !isOwner) { $('lockTitle').textContent='Not the owner'; $('lockMsg').textContent='This wallet is not the vault owner, so the console stays locked. (Even if it showed, the contract would reject any withdrawal.)'; }
+}
+async function connect() {
+  const eth = window.ethereum;
+  if (!eth) { alert('No wallet. Open over http/https with MetaMask.'); return; }
+  const a = await eth.request({ method:'eth_requestAccounts' });
+  try { await eth.request({ method:'wallet_switchEthereumChain', params:[{chainId:RH.chainId}] }); }
+  catch(e){ if(e&&e.code===4902){ try{ await eth.request({method:'wallet_addEthereumChain',params:[RH]});}catch(_){} } }
+  account = a[0];
+  $('connectBtn').textContent = account.slice(0,6)+'…'+account.slice(-4);
+  await refresh();
+}
+async function skim() {
+  const eth = window.ethereum; if (!eth || !account) return;
+  const msg = $('msg'); const btn = $('skimBtn'); btn.disabled = true;
+  try {
+    const provider = new ethers.BrowserProvider(eth);
+    const c = new ethers.Contract(VAULT, ABI, await provider.getSigner());
+    const raw = $('skimAmt').value.trim();
+    const amt = raw ? BigInt(Math.round(parseFloat(raw)*1e6)) : await c.houseFloat();
+    if (amt <= 0n) { msg.textContent='Nothing to withdraw.'; btn.disabled=false; return; }
+    msg.className='msg'; msg.textContent='Confirm in your wallet…';
+    const tx = await c.ownerWithdraw(amt, account);
+    msg.textContent='Sent — confirming on-chain…';
+    await tx.wait();
+    msg.textContent = '✓ Withdrew '+money(Number(amt)/1e6)+' · '+tx.hash.slice(0,14)+'…';
+    $('skimAmt').value=''; await refresh();
+  } catch(e) { msg.textContent = (e&&e.code===4001)?'Rejected.':('Failed: '+(e.shortMessage||e.message||'error')); }
+  btn.disabled = false;
+}
+$('connectBtn').onclick = connect;
+$('skimBtn').onclick = skim;
+refresh(); // load public stats immediately; controls stay gated until the owner connects
+if (window.ethereum) window.ethereum.request({method:'eth_accounts'}).then(a=>{ if(a&&a.length){ account=a[0]; $('connectBtn').textContent=account.slice(0,6)+'…'+account.slice(-4); refresh(); }});
+</script>
+</body>
+</html>

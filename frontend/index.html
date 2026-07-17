@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PACKS — Rip packs. Pull real stocks.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="duels.css">
+<link rel="icon" type="image/png" sizes="48x48" href="media/favicon.png?v=2">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png?v=2">
+</head>
+<body>
+
+<!-- ══════════ DISMISSIBLE TIP BAR ══════════ -->
+<div class="tip-bar" id="tipBar">
+  <span class="tip-txt">💎 Holders of <b>$PACKS</b> get <b>luck boosts</b> on every rip — <a href="#d-perks" class="tip-link">check the Docs</a> for more.</span>
+  <button class="tip-close" id="tipClose" type="button" aria-label="Dismiss">×</button>
+</div>
+
+<!-- ══════════ THE BELL STRIP ══════════ -->
+<div class="jackpot-strip">
+  <div class="jackpot-strip-inner">
+    <span class="strip-label"><span class="live-dot gold"></span>THE BELL</span>
+    <span class="strip-value" id="jackpotStrip">$100.00</span>
+    <span class="strip-note">fed by every pack · ring it and take everything</span>
+    <div class="strip-marquee">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand"><img class="brand-mark" src="media/logo.png?v=2" alt="">PACKS<span class="brand-dot">◆</span></a>
+    <button id="navToggle" class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+      <a href="#packs">Packs</a>
+      <a href="#duels">Duels</a>
+      <a href="#portfolio" id="navInventory" class="hidden">Portfolio <span class="nav-badge hidden" id="invCount">0</span></a>
+      <a href="#docs">Docs</a>
+      <a href="#d-fair">Fairness</a>
+      <a href="#help">Help</a>
+      <span class="nav-socials">
+        <a href="https://x.com/stockpacks" target="_blank" rel="noopener noreferrer" class="social-btn" title="Follow @stockpacks on X" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.16 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
+        </a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="social-btn" id="dexLink" title="DexScreener (live once $PACKS launches)" aria-label="DexScreener">
+          <!-- placeholder candlestick icon — swap for the real DexScreener logo when the token is live -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h2v4h1v9H8v4H6v-4H5V7h1V3zm7 2h2v3h1v7h-1v4h-2v-4h-1V8h1V5z"/></svg>
+        </a>
+        <button class="ca-chip" id="caChip" type="button" title="Copy contract address">CA:&nbsp;<b id="caText">XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</b><span class="ca-copy">⧉</span></button>
+      </span>
+    </div>
+    <div class="nav-right">
+      <button id="soundToggle" class="icon-btn" title="Toggle sound">🔊</button>
+      <div class="bal-group">
+        <div class="bal-chip" title="Your USDG balance"><span class="bal-mark usdg-mark">◈</span><span class="bal-num" id="usdgBalance">2,450.00</span><span class="bal-tk">USDG</span></div>
+        <div class="bal-chip bal-packs" title="Your $PACKS balance — powers your launch-week luck boost"><span class="bal-mark packs-mark">◆</span><span class="bal-num" id="packsBalance">0</span><span class="bal-tk">$PACKS</span></div>
+        <div class="bal-chip bal-pts" title="Loyalty points — earn them on every pack rip"><span class="bal-mark pts-mark">★</span><span class="bal-num" id="ptsBalance">0</span><span class="bal-tk">PTS</span></div>
+        <span class="boost-badge hidden" id="boostBadge" title="Your $PACKS luck boost is live — better odds on every rip"></span>
+      </div>
+      <button id="invIconBtn" class="icon-btn inv-icon-btn hidden" title="My Portfolio" onclick="document.getElementById('navInventory').click()">🎒<span class="nav-badge hidden" id="invIconBadge">0</span><span class="inv-cash hidden" id="invCashDot" title="You have withdrawable USDG — open your portfolio to collect">$</span></button>
+      <a class="btn btn-buy-usdg" id="buyUsdgBtn" href="https://app.uniswap.org/swap?chain=robinhood&inputCurrency=NATIVE&outputCurrency=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168&value=100&field=output" target="_blank" rel="noopener noreferrer" title="Buy USDG on Uniswap"><span class="bal-mark usdg-mark">◈</span><span class="lbl">Buy USDG</span></a>
+      <button class="btn btn-connect" id="connectBtn">Connect Wallet</button>
+    </div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+
+  <!-- ══════════ HERO ══════════ -->
+  <header class="hero">
+    <div class="hero-left">
+      <div class="eyebrow"><span class="live-dot"></span>LIVE ON ROBINHOOD CHAIN</div>
+      <h1>Rip packs, pull real stocks,<br><span class="grad-text">duel to take theirs.</span></h1>
+      <p class="lede">Every pack holds real tokenized equities — Apple, Nvidia, Tesla — escrowed on-chain before it's ever sold. Rip one, pull your certificate. A minimum win on every pull, and a Bell that grows until somebody rings it.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" onclick="document.getElementById('packs').scrollIntoView({behavior:'smooth',block:'start'})">Rip a pack</button>
+        <a href="#packs" class="btn btn-ghost btn-lg">Inspect the packs</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num" id="statRipped">0</div><div class="stat-label">packs ripped</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><div class="stat-num" id="statPaid">$0</div><div class="stat-label">paid out in stocks</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-pack-pedestal">
+        <div id="heroPackSlot"><!-- injected --></div>
+        <div class="pedestal-hint">click the pack to rip it</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════ PACKS ══════════ -->
+  <section class="section" id="packs">
+    <div class="section-head">
+      <p class="section-sub">Every pack below is backed by our vault — you will <b>never pull anything below the minimum win</b>. Launch-week $PACKS luck boost: <b>100k → +5%</b> · <b>1M → +7.5%</b> · <b>5M → +10%</b> (max) — pushing RTP up to <b>~96%</b>!</p>
+    </div>
+    <div class="tier-grid" id="tierGrid"><!-- tier cards injected by JS --></div>
+  </section>
+
+  <!-- ══════════ THE BELL ══════════ -->
+  <section class="section" id="jackpot">
+    <div class="jackpot-panel">
+      <div class="jackpot-left">
+        <div class="eyebrow gold-text"><span class="live-dot gold"></span>THE BELL · PROGRESSIVE POT · ON-CHAIN</div>
+        <div class="jackpot-amount" id="jackpotBig">$100.00</div>
+        <a class="jackpot-verify" id="bellVerify" href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener noreferrer" title="See the live Bell pool on-chain">
+          <span class="live-dot gold"></span>Verified on-chain — view the pool on Blockscout ↗
+        </a>
+        <div class="jackpot-meta">Three percent of every pack sold feeds The Bell. Whale packs roll to ring it — ring it, and you take everything on the desk.</div>
+        <div class="jackpot-vault mono">vault: <a class="verify" href="https://robinhoodchain.blockscout.com/address/0xAB8480c3eD8b1A2577d426d1498A4D307e38ce3b" target="_blank" rel="noopener noreferrer">0xAB84…ce3b ↗</a></div>
+      </div>
+      <div class="jackpot-right">
+        <div class="odds-ring">
+          <div class="ring-inner">
+            <div class="ring-num">1 / 25,000</div>
+            <div class="ring-label">odds to ring The Bell<br>per Whale-pack rip</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="brand small">PACKS<span class="brand-dot">◆</span></span>
+      <span class="footer-note">Second draft · Certificate &amp; Seal · all data simulated · Robinhood Chain (4663)</span>
+      <span class="footer-links mono">provably fair · vault dashboard · $PACKS</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ══════════ DUELS PAGE (separate view) ══════════ -->
+<main class="page duels-page hidden" id="duelsPage">
+  <div class="duels-hero">
+    <div class="eyebrow gold-text"><span class="live-dot gold"></span>PVP · WINNER TAKES THE POT</div>
+    <h1>Duel Lobbies</h1>
+    <p class="duels-lede">Two rippers, matched stake. Rip head-to-head — the <b>higher total pull takes the whole pot</b>. Create a lobby, set your pack and quantity, and a challenger matches your stake.</p>
+    <div class="duels-actions">
+      <button class="btn btn-gold btn-lg" id="createLobbyBtn">＋ Create a lobby</button>
+      <div class="duels-stat"><b id="duelsOpenCount">0</b> open lobbies</div>
+    </div>
+  </div>
+  <div class="lobby-list" id="lobbyList"><!-- injected by JS --></div>
+</main>
+
+<!-- ══════════ INVENTORY PAGE (separate view) ══════════ -->
+<main class="page inv-page hidden" id="inventoryPage">
+  <div class="inv-hero">
+    <div>
+      <div class="eyebrow gold-text"><span class="live-dot gold"></span>YOUR VAULT</div>
+      <h1>Portfolio</h1>
+      <p class="inv-tip">💡 Use <b>refresh</b> if you don't see your winnings — sometimes your cards are just pending!</p>
+      <p class="inv-wallet-line" id="invWallet"></p>
+    </div>
+    <div class="inv-stats">
+      <div class="inv-stat claimable">
+        <b id="invBalance">0.00</b><span>Claimable USDG</span>
+        <button class="btn btn-gold btn-sm" type="button" id="invCashOut">Withdraw USDG →</button>
+      </div>
+      <div class="inv-stat"><b id="invCountBig">0</b><span>cards held</span></div>
+      <div class="inv-stat"><b id="invTotalVal">$0</b><span>portfolio value</span></div>
+    </div>
+  </div>
+
+  <div class="inv-bulk hidden" id="invBulkBar">
+    <div class="ib-note">Sell everything back (<b id="invSellVal">$0</b> to Claimable USDG · 90–95% by value), or withdraw all as real stock (98%) to your wallet.</div>
+    <div class="ib-btns">
+      <button class="btn btn-ghost" type="button" id="invSellAll">Sell all back</button>
+      <button class="btn btn-gold" type="button" id="invWithdrawAll">Withdraw all</button>
+    </div>
+  </div>
+
+  <div class="inv-grid" id="invGrid"><!-- injected by ledger.js --></div>
+</main>
+
+<!-- ══════════ DOCS PAGE (separate view) ══════════ -->
+<main class="page docs-page hidden" id="docsPage">
+  <div class="docs-shell">
+    <aside class="docs-nav" id="docsNav">
+      <div class="docs-nav-title">Documentation</div>
+      <a href="#d-overview" class="dn-link">Overview</a>
+      <a href="#d-how" class="dn-link">How it works</a>
+      <a href="#d-packs" class="dn-link">The Packs</a>
+      <a href="#d-odds" class="dn-link">Rarities &amp; odds</a>
+      <a href="#d-fair" class="dn-link">Provable fairness</a>
+      <a href="#d-duels" class="dn-link">Duels</a>
+      <a href="#d-bell" class="dn-link">The Bell</a>
+      <div class="dn-sep">$PACKS</div>
+      <a href="#d-token" class="dn-link">The $PACKS token</a>
+      <a href="#d-perks" class="dn-link dn-gold">Holder perks · luck boost</a>
+      <a href="#d-security" class="dn-link">Security</a>
+      <a href="#d-faq" class="dn-link">FAQ</a>
+    </aside>
+
+    <div class="docs-content">
+      <div class="docs-hero">
+        <div class="eyebrow gold-text"><span class="live-dot gold"></span>DOCS · SERIES 01 · ROBINHOOD CHAIN</div>
+        <h1>PACKS Documentation</h1>
+        <p class="docs-lede">Rip a pack, pull a real tokenized stock. Every certificate is backed by equity escrowed in the vault before a single pack is sold — you can only pull what provably exists. This is the full manual.</p>
+      </div>
+
+      <section class="docs-sec" id="d-overview">
+        <h2>Overview</h2>
+        <p>PACKS is a pack-opening layer for tokenized stocks on Robinhood Chain (chain 4663). You buy a sealed pack, break the seal, and on-chain randomness reveals a real stock token — Nvidia, Tesla, Apple, SpaceX and more — that settles straight into your self-custody wallet. No stock-keeping games, no IOUs: the stock behind every possible pull is bought and escrowed <em>before</em> the series opens.</p>
+        <div class="docs-cards">
+          <div class="dc"><div class="dc-k">Backed 1:1</div><div class="dc-v">100% of pullable stock escrowed in the vault, verifiable on-chain</div></div>
+          <div class="dc"><div class="dc-k">88% back to players</div><div class="dc-v">audited return-to-holder, published per series</div></div>
+          <div class="dc"><div class="dc-k">Minimum Win on every pack</div><div class="dc-v">you always pull something with real value</div></div>
+        </div>
+      </section>
+
+      <section class="docs-sec" id="d-how">
+        <h2>How it works</h2>
+        <ol class="docs-steps">
+          <li><b>Connect</b> an EVM wallet to Robinhood Chain and fund it with USDG.</li>
+          <li><b>Pick a pack.</b> Six tiers from the $1 Trenches pack to the $1,000 Giga Chad pack — each with its own minimum win, prize ceiling, and odds.</li>
+          <li><b>Break the seal.</b> A verifiable on-chain draw selects your rarity and the specific stock, priced live from the on-chain USDG pool; the vault fills the order through Uniswap&nbsp;v4.</li>
+          <li><b>Own it.</b> The tokenized stock lands in your wallet as an ERC-20 if you withdraw it to your wallet — sell it or hold it!</li>
+        </ol>
+      </section>
+
+      <section class="docs-sec" id="d-packs">
+        <h2>The Packs</h2>
+        <p>Six tiers, from the $1 Trenches pack to the $1,000 Giga Chad pack. Higher tiers raise both the guaranteed minimum win and the top pull — every pack is backed by the vault, so you never pull below its minimum win.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table" id="docsPackTable"><!-- filled by JS from TIERS --></table>
+        </div>
+      </section>
+
+      <section class="docs-sec" id="d-odds">
+        <h2>Rarities &amp; odds</h2>
+        <p>Every pull rolls one of five rarities. Odds are published per tier and never hidden — open any pack's <b>“What's inside”</b> to see the full table with each rarity's chance and the individual per-stock odds.</p>
+        <div class="docs-rarity">
+          <span class="rr" style="--c:#a8a29a">PENNY</span>
+          <span class="rr" style="--c:#4fae7d">DIVIDEND</span>
+          <span class="rr" style="--c:#4f8cff">BLUE CHIP</span>
+          <span class="rr" style="--c:#8f6cf0">MOONSHOT</span>
+          <span class="rr" style="--c:#d9a83f">CHARTER</span>
+        </div>
+        <p class="docs-note">We show odds as both a percentage <b>and</b> “1 in X” — a 0.2% CHARTER reads as <b>1 in 500</b>, because that's the number that actually means something.</p>
+      </section>
+
+      <section class="docs-sec" id="d-fair">
+        <h2>Provable fairness</h2>
+        <p>The draw is verifiable randomness settled on-chain — nobody, including us, can predict or reshape a pull. And the economics are published so you can check the math yourself. Every dollar routes like this:</p>
+        <div class="split-bar docs-split">
+          <div class="split seg-restock" style="width:88%"><span>88%</span></div>
+          <div class="split seg-burn" style="width:5%"><span>5%</span></div>
+          <div class="split seg-treasury" style="width:4%"><span>4%</span></div>
+          <div class="split seg-jackpot" style="width:3%"><span>3%</span></div>
+        </div>
+        <div class="split-legend docs-legend">
+          <div><i class="dot seg-restock"></i><b>88% prize restock</b> — buys the stocks you pull</div>
+          <div><i class="dot seg-burn"></i><b>5% buys &amp; burns $PACKS</b> — every rip is a market buy</div>
+          <div><i class="dot seg-treasury"></i><b>4% treasury</b> — ops &amp; audits</div>
+          <div><i class="dot seg-jackpot"></i><b>3% feeds The Bell</b> — the progressive jackpot</div>
+        </div>
+        <p style="margin-top:18px"><b>Cashing out a pull.</b> Sell it back for Claimable USDG at a value-tiered rate — <b>90%</b> under $25, <b>92%</b> from $25 to $99, <b>95%</b> at $100+ — or withdraw it as real stock to your wallet (a <b>2% withdraw fee</b> applies, so you receive <b>98%</b> in stock). Duel winnings are real cards too, at the same rates.</p>
+      </section>
+
+      <section class="docs-sec" id="d-duels">
+        <h2>Duels — winner-takes-all 1v1</h2>
+        <p>Two rippers, matched stake, head-to-head. Both sides rip the same packs; the <b>higher total pull takes every card</b> (theirs and their opponent's) straight into their Portfolio — sell them back or keep them as stock, same as any pull. Create a lobby, pick your pack and quantity, and a challenger matches your stake.</p>
+      </section>
+
+      <section class="docs-sec" id="d-bell">
+        <h2>The Bell</h2>
+        <p>A progressive jackpot fed by 3% of every pack and 100% of creator rewards. It grows with every rip until someone rings it — one lucky opening takes the entire vault. Bell-eligible packs (Whale &amp; Giga Chad) roll for it on top of their normal pull.</p>
+      </section>
+
+      <section class="docs-sec" id="d-token">
+        <h2>The $PACKS token</h2>
+        <p>$PACKS is the ecosystem token that captures the platform's activity. It is <b>deflationary by design</b>: 5% of every dollar that flows through PACKS is used to market-buy $PACKS and burn it, so supply shrinks as the platform is used. There is no way to mint more once the supply is set.</p>
+        <div class="docs-cards">
+          <div class="dc"><div class="dc-k">Buy &amp; burn</div><div class="dc-v">every rip is an on-chain market buy of $PACKS, then a burn</div></div>
+          <div class="dc"><div class="dc-k">Feeds the Bell</div><div class="dc-v">3% of volume grows the progressive jackpot every holder can win</div></div>
+          <div class="dc"><div class="dc-k">Renounced &amp; escrow-backed</div><div class="dc-v">no admin mint, no honeypot — contracts verified on-chain</div></div>
+        </div>
+        <p style="margin-top:18px"><b>Trading tax — 3% buy / 3% sell.</b> Every $PACKS trade carries a small tax, and here's exactly where it goes:</p>
+        <div class="docs-cards">
+          <div class="dc"><div class="dc-k">3% → House Vault</div><div class="dc-v">funds real customer payouts — the stock behind pulls &amp; duel wins</div></div>
+          <div class="dc"><div class="dc-k">2% → Marketing</div><div class="dc-v">growth, partnerships &amp; getting more rippers on-chain</div></div>
+          <div class="dc"><div class="dc-k">1% → Development</div><div class="dc-v">ongoing builds, audits &amp; infrastructure</div></div>
+        </div>
+        <p class="docs-note">$PACKS launches on Robinhood Chain. Holding it isn't required to rip a pack — but it unlocks the perks below.</p>
+      </section>
+
+      <section class="docs-sec" id="d-perks">
+        <h2>Holder perks</h2>
+        <div class="perk-hero">
+          <div class="perk-badge">UP TO<br>+10%</div>
+          <div class="perk-body">
+            <div class="perk-title">Hold $PACKS → up to a <b>+10% luck boost</b> for the first week</div>
+            <p>For the entire first week after launch, $PACKS holders get a <b>tiered luck boost</b> on every pack they rip. It tilts your draw toward the higher rarities — more BLUE&nbsp;CHIP, MOONSHOT and CHARTER, fewer PENNY pulls — stacking on the published odds and lifting your effective RTP.</p>
+            <ul class="perk-list">
+              <li><b>100,000+ $PACKS → +5% boost</b> · RTP ~92%</li>
+              <li><b>1,000,000+ $PACKS → +7.5% boost</b> · RTP ~94%</li>
+              <li><b>5,000,000+ $PACKS → +10% boost</b> (maximum) · RTP ~96%</li>
+              <li><b>Window:</b> active for the first 7 days after launch, then odds return to standard for everyone.</li>
+              <li><b>No lock-up:</b> your $PACKS stay liquid — the check is a live balance snapshot per rip.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="docs-sec" id="d-security">
+        <h2>Security</h2>
+        <ul class="docs-ul">
+          <li><b>Escrow-first:</b> the stock behind every pullable outcome is bought and locked in the vault before a series opens — you can verify the vault holdings yourself.</li>
+          <li><b>Verifiable draws:</b> randomness is settled on-chain; results are auditable after the fact.</li>
+          <li><b>Renounced token:</b> $PACKS has no owner-mint and no ownership-takeback; the contract is open-source and verified.</li>
+          <li><b>Self-custody:</b> every pull settles as an ERC-20 directly to your wallet — we never hold your stock.</li>
+        </ul>
+      </section>
+
+      <section class="docs-sec" id="d-faq">
+        <h2>FAQ</h2>
+        <div class="docs-faq">
+          <div class="fq"><div class="fq-q">Do I need $PACKS to open packs?</div><div class="fq-a">No. You rip with USDG. Holding $PACKS just stacks a launch-week luck boost — 100k → +5%, 1M → +7.5%, 5M → +10% (max).</div></div>
+          <div class="fq"><div class="fq-q">Are the stocks real?</div><div class="fq-a">Yes — real tokenized equities on Robinhood Chain (NVDA, TSLA, AAPL, SpaceX, etc.), escrowed before sale and settled to your wallet.</div></div>
+          <div class="fq"><div class="fq-q">What's the return?</div><div class="fq-a">88% of every dollar goes back into pulls (published, audited per series). The other 12% splits across the $PACKS burn, treasury, and the Bell.</div></div>
+          <div class="fq"><div class="fq-q">How do duels pay out?</div><div class="fq-a">Winner-takes-all: two rippers match stake, both rip the same packs, and the higher total pull takes the whole pot.</div></div>
+          <div class="fq"><div class="fq-q">Is this gambling?</div><div class="fq-a">Every pack has a guaranteed minimum win of real stock value, and all odds/economics are published on-chain. It's a transparent, backed loot mechanic — not a black box.</div></div>
+        </div>
+      </section>
+
+      <div class="docs-foot mono">All data on this build is simulated · Robinhood Chain (4663)</div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════ HELP PAGE (separate view) ══════════ -->
+<main class="page help-page hidden" id="helpPage">
+  <div class="help-shell">
+    <div class="help-hero">
+      <div class="eyebrow gold-text"><span class="live-dot gold"></span>HOW IT WORKS</div>
+      <h1>New here? Start with this.</h1>
+      <p class="help-lede">Rip a pack, pull a real tokenized stock, and do what you want with it — hold it, cash it out, or pull the real token into your wallet. Here's the whole loop in five steps.</p>
+    </div>
+
+    <ol class="help-steps">
+      <li class="help-step">
+        <div class="hs-num">1</div>
+        <div class="hs-body">
+          <h3>Get USDG &amp; connect</h3>
+          <p>Everything is priced in <b>USDG</b>. Hit <b>Connect Wallet</b> (top-right), and if you're low on USDG tap <b>◈ Buy USDG</b> to grab some on Uniswap. You'll also want a little <b>ETH</b> for network gas.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <div class="hs-num">2</div>
+        <div class="hs-body">
+          <h3>Rip a pack</h3>
+          <p>Pick a pack, confirm, and pay on-chain. The vault draws you a <b>real stock certificate</b> — and every pack has a <b>guaranteed minimum win</b>, so you never pull below it. The pack only opens <b>after your payment confirms</b>.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <div class="hs-num">3</div>
+        <div class="hs-body">
+          <h3>Your pull lands in your Portfolio</h3>
+          <p>Your card sits in your <b>Portfolio</b> (the 🎒 up top). It's a real tokenized equity backed on-chain. From here you've got three moves 👇</p>
+          <div class="help-branch">
+            <div class="hb-card"><div class="hb-ico">💎</div><b>Hold it</b><span>Keep the card — it stays backed in the vault, yours to withdraw anytime.</span></div>
+            <div class="hb-card"><div class="hb-ico">💵</div><b>Sell it back</b><span>Get <b>90–95%</b> as <b>Claimable USDG</b> (higher value → better rate: 90% under $25, 92% to $99, 95% at $100+). A gold <b>$</b> pops on your bag when you have USDG to collect.</span></div>
+            <div class="hb-card"><div class="hb-ico">📜</div><b>Withdraw as stock</b><span>Pull the <b>real token</b> into your wallet — the actual equity, self-custodied. A <b>2% withdraw fee</b> applies, so you receive <b>98%</b> in stock.</span></div>
+          </div>
+        </div>
+      </li>
+      <li class="help-step">
+        <div class="hs-num">4</div>
+        <div class="hs-body">
+          <h3>Withdraw your USDG to your wallet</h3>
+          <p>Sold cards turn into <b>Claimable USDG</b> inside the vault. Open your Portfolio and hit <b>Withdraw USDG →</b> and the contract sends it <b>straight to your wallet</b> — trustless, no middleman.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <div class="hs-num">5</div>
+        <div class="hs-body">
+          <h3>Keep ripping</h3>
+          <p>USDG in your wallet? Rip again. Chase the <b>Bell</b> (the progressive on-chain pot), stack loyalty points, and hold <b>$PACKS</b> for a launch-week luck boost. Full details live in the <a href="#docs" class="help-inline-link">Docs</a>.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="help-note">
+      <b>The short version:</b> Rip → pull a stock → <b>sell it</b> (→ Claimable USDG) or <b>withdraw it as stock</b> → <b>Withdraw USDG</b> to your wallet → rip again.
+    </div>
+
+    <!-- ── Suggestion box ── -->
+    <div class="suggest-box" id="suggestBox">
+      <div class="sb-head">
+        <div class="eyebrow gold-text">GOT AN IDEA?</div>
+        <h2>Send us a suggestion</h2>
+        <p>Feature ideas, packs you want, bugs — tell us. We read every one. <span class="sb-limit">One suggestion per hour.</span></p>
+      </div>
+      <textarea id="suggestMsg" maxlength="400" rows="4" placeholder="Type your suggestion… (max 400 characters)"></textarea>
+      <div class="sb-row">
+        <span class="sb-count"><span id="suggestCount">0</span>/400</span>
+      </div>
+      <div class="sb-captcha">
+        <label class="sb-cap-label">Quick check: <b id="captchaQ">…</b> =</label>
+        <input id="captchaAns" class="sb-cap-input" type="text" inputmode="numeric" autocomplete="off" placeholder="?">
+        <button class="sb-cap-refresh" id="captchaRefresh" type="button" title="New question">↻</button>
+      </div>
+      <div class="sb-actions">
+        <button class="btn btn-gold" id="suggestSend" type="button">Send suggestion</button>
+        <span class="sb-msg" id="suggestResult"></span>
+      </div>
+    </div>
+
+    <div class="docs-foot mono">Questions we didn't cover? Check the <a href="#docs" class="help-inline-link">full Docs</a> or ping us on <a href="https://x.com/stockpacks" target="_blank" rel="noopener noreferrer" class="help-inline-link">X</a>.</div>
+  </div>
+</main>
+
+<!-- ══════════ THE TAPE — removed for now ══════════ -->
+<aside class="live-rail hidden" id="liveRail" style="display:none">
+  <div class="live-head"><span><span class="live-dot"></span>THE TAPE</span><button class="rail-toggle" id="railToggle" title="Collapse">›</button></div>
+  <div class="live-feed" id="liveFeed"></div>
+</aside>
+<button class="rail-opener hidden" id="railOpener" style="display:none"><span class="live-dot"></span>TAPE</button>
+
+<!-- ══════════ BREAK-THE-SEAL OVERLAY ══════════ -->
+<div class="rip-overlay hidden" id="ripOverlay">
+  <canvas id="confettiCanvas"></canvas>
+  <video id="ripVideo" class="rip-video hidden" preload="auto" playsinline></video>
+  <video id="ripLoop" class="rip-video hidden" preload="auto" playsinline muted loop></video>
+  <div class="rip-vignette"></div>
+  <div class="rip-rays hidden" id="ripRays"></div>
+  <div class="rip-stage" id="ripStage">
+    <div class="rip-glow" id="ripGlow"></div>
+    <div class="rip-pack-zone" id="ripPackZone"><!-- folio injected --></div>
+    <div class="rip-hint" id="ripHint">CLICK TO RIP</div>
+    <div class="rip-flash" id="ripFlash"></div>
+    <div class="rip-card-zone hidden" id="ripCardZone">
+      <div class="rip-card" id="ripCard">
+        <div class="cert-border"></div>
+        <div class="cert-guilloche"></div>
+        <div class="cert-banner">STOCK CERTIFICATE</div>
+        <div class="rip-rarity-tag" id="ripRarityTag">BLUE CHIP</div>
+        <div class="cert-medallion">
+          <div class="rip-ticker-circle" id="ripTickerCircle"><img id="ripLogo" alt=""><span id="ripTickerText">NVDA</span></div>
+        </div>
+        <div class="rip-company" id="ripCompany">Nvidia Corp.</div>
+        <div class="rip-shares" id="ripShares">0.1404 SHARES</div>
+        <div class="rip-value" id="ripValue">$25.00</div>
+        <div class="cert-signs">
+          <div class="sign"><div class="sign-name">Robin Hood</div><div class="sign-role">PRESIDENT</div></div>
+          <div class="sign"><div class="sign-name">Little John</div><div class="sign-role">TREASURER</div></div>
+        </div>
+        <div class="cert-seal"><span class="seal-mini">◆</span></div>
+        <div class="cert-serial mono" id="ripSerial">NO. A 0004521</div>
+        <div class="cert-holo"></div>
+        <div class="cert-frame"></div>
+        <div class="rip-card-shine"></div>
+      </div>
+      <div class="rip-sub" id="ripSub">delivered to your wallet as real tokenized stock</div>
+    </div>
+    <div class="rip-share-row hidden" id="ripShareRow">
+      <span class="rip-share-lbl">Share your pull</span>
+      <button class="btn-xshare" id="ripShareBtn" type="button" title="Post your pull on X">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.16 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
+        Share on X
+      </button>
+    </div>
+    <div class="rip-actions hidden" id="ripActions">
+      <button class="btn btn-gold hidden" id="ripSellBtn">Sell back</button>
+      <button class="btn btn-primary" id="ripAgainBtn">Rip another — $25</button>
+      <button class="btn btn-ghost" id="ripCloseBtn">Done</button>
+    </div>
+  </div>
+  <button class="rip-x" id="ripX">✕</button>
+</div>
+
+<!-- ══════════ ODDS MODAL ══════════ -->
+<div class="modal hidden" id="oddsModal">
+  <div class="modal-backdrop" id="oddsBackdrop"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="oddsTitle">PREFERRED PACK</div>
+        <div class="modal-sub" id="oddsSub">$25 · min win $10 · 88% EV published &amp; audited</div>
+      </div>
+      <button class="icon-btn" id="oddsClose">✕</button>
+    </div>
+    <div class="odds-rows" id="oddsRows"></div>
+    <div class="modal-foot">
+      <span>Every certificate backed by escrowed stock · draw = verifiable randomness on-chain</span>
+      <button class="btn btn-primary" id="oddsRipBtn">Rip one</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CREATE LOBBY MODAL ══════════ -->
+<div class="modal hidden" id="lobbyModal">
+  <div class="modal-backdrop" id="lobbyBackdrop"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Create a lobby</div>
+        <div class="modal-sub">Pick your packs — your challenger matches the same stake.</div>
+      </div>
+      <button class="icon-btn" id="lobbyClose">✕</button>
+    </div>
+    <div class="lobby-form">
+      <div class="lf-label">Pack</div>
+      <div class="tier-picker" id="tierPicker"></div>
+      <div class="lf-row">
+        <div>
+          <div class="lf-label">Quantity</div>
+          <div class="qty-stepper"><button id="qtyMinus" type="button">−</button><span id="qtyVal">1</span><button id="qtyPlus" type="button">＋</button></div>
+        </div>
+        <div class="stake-box" id="stakeBox"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span>Verifiable on-chain draw · both sides rip at once</span>
+      <button class="btn btn-gold" id="openLobbyBtn">Open lobby · <b id="openLobbyPrice">$25</b></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DUEL ARENA ══════════ -->
+<div class="duel-overlay hidden" id="duelOverlay">
+  <div class="duel-arena">
+    <button class="icon-btn duel-x" id="duelX">✕</button>
+    <div class="duel-topline" id="duelTopline">⚔️ DUEL</div>
+    <div class="duel-body">
+      <div class="duel-side" id="sideYou"></div>
+      <div class="duel-center"><div class="duel-vs">VS</div></div>
+      <div class="duel-side" id="sideOpp"></div>
+    </div>
+    <div class="duel-result hidden" id="duelResult"></div>
+  </div>
+</div>
+
+<div class="toast-zone" id="toastZone"></div>
+
+<script src="vendor/ethers.min.js"></script>
+<script src="app.js"></script>
+<script src="duels.js"></script>
+<script src="api.js"></script>
+<script src="contract.js"></script>
+<script src="ledger.js"></script>
+</body>
+</html>
