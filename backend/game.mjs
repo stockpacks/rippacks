@@ -41,6 +41,7 @@ const POOLS = {
 };
 export const TIERS = {
   trenches:{ price:1,  odds:[['penny',72],['dividend',21],['bluechip',5.5],['whale',1.4],['charter',0.1]], values:{penny:[0.40,0.64],dividend:[0.9,1.3],bluechip:[1.8,3.4],whale:[4.5,7.5],charter:[50,50]} },
+  thug:{     price:5,  odds:[['penny',70],['dividend',23],['bluechip',5.5],['whale',1.4],['charter',0.1]], values:{penny:[2,3.1],dividend:[4.4,6.3],bluechip:[8.8,16.5],whale:[21,37],charter:[250,250]} },  // $5 · no Bell (cheap-tier) · on-chain tier id 6
   common:{   price:10, odds:[['penny',68],['dividend',24],['bluechip',6.5],['whale',1.4],['charter',0.1]], values:{penny:[3.6,6],dividend:[7,13],bluechip:[16,34],whale:[50,81],charter:[500,500]} },
   preferred:{price:25, odds:[['penny',66],['dividend',25],['bluechip',7],['whale',1.9],['charter',0.1]],   values:{penny:[10,15],dividend:[18,31],bluechip:[45,82],whale:[95,160],charter:[730,730]} },
   degen:{    price:50, odds:[['penny',64],['dividend',26],['bluechip',7.8],['whale',2.1],['charter',0.1],['bell',0.004]], values:{penny:[20,28],dividend:[36,56],bluechip:[90,160],whale:[200,340],charter:[1200,1200]}, bell:true },
@@ -49,12 +50,13 @@ export const TIERS = {
 };
 
 /* points earned per pack rip (loyalty score; purely off-chain, persisted per wallet) */
-export const POINTS = { trenches: 10, common: 120, preferred: 500, degen: 2000, founders: 5000, gigachad: 20000 };
+export const POINTS = { trenches: 10, thug: 50, common: 120, preferred: 500, degen: 2000, founders: 5000, gigachad: 20000 };
 
-/* crypto-strong uniform in [0,1) */
+/* crypto-strong uniform in [0,1). The draw takes an OPTIONAL rng function so a caller can inject a
+   deterministic, seed-derived stream (provable fairness). Default = crypto (duels/rewards/legacy). */
 function rng() { return crypto.randomInt(0, 2 ** 32) / 2 ** 32; }
-function rand(lo, hi) { return lo + rng() * (hi - lo); }
-function pick(arr) { return arr[crypto.randomInt(0, arr.length)]; }
+function rand(lo, hi, R = rng) { return lo + R() * (hi - lo); }
+function pick(arr, R = rng) { return arr[Math.min(arr.length - 1, Math.floor(R() * arr.length))]; }
 
 /* Launch-week promo window. The boost applies only until BOOST_END (an ISO datetime in
    .env, e.g. "2026-07-24T00:00:00Z"). Unset → always on (dev/testing). After it, everyone
@@ -86,20 +88,22 @@ function boostedOdds(oddsPairs, luckBoost = 0) {
   return odds;
 }
 
-function drawRarity(tierKey, luckBoost = 0) {
+function drawRarity(tierKey, luckBoost = 0, R = rng) {
   const odds = boostedOdds(TIERS[tierKey].odds, luckBoost);
   const total = odds.reduce((s, [, p]) => s + p, 0);
-  let roll = rng() * total;
+  let roll = R() * total;
   for (const [r, p] of odds) { if ((roll -= p) <= 0) return r; }
   return odds[0][0];
 }
 
 /* progressive Bell jackpot lives server-side; caller passes current pot.
    noBell=true (duels) remaps a bell roll to CHARTER — a 1v1 pull can't award the progressive pot. */
-export function draw(tierKey, { luckBoost = 0, jackpot = 0, noBell = false } = {}) {
+export function draw(tierKey, { luckBoost = 0, jackpot = 0, noBell = false, rng: R = rng } = {}) {
   const t = TIERS[tierKey];
   if (!t) throw new Error('bad tier');
-  let rarity = drawRarity(tierKey, luckBoost);
+  // rng is consumed in a FIXED order — rarity, then ticker, then value — so a seeded stream
+  // (provable fairness) is exactly reproducible by an independent verifier.
+  let rarity = drawRarity(tierKey, luckBoost, R);
   if (noBell && rarity === 'bell') rarity = 'charter';
 
   if (rarity === 'bell') {
@@ -107,12 +111,12 @@ export function draw(tierKey, { luckBoost = 0, jackpot = 0, noBell = false } = {
   }
   if (rarity === 'charter') {
     const [lo, hi] = t.values.charter, value = lo; // charter is a fixed grail value
-    const ticker = pick(POOLS.charter), s = STOCKS[ticker];
+    const ticker = pick(POOLS.charter, R), s = STOCKS[ticker];
     return { rarity, ticker, company: s.name, value, tier: tierKey, mult: value / t.price };
   }
-  const ticker = pick(POOLS[rarity]), s = STOCKS[ticker];
+  const ticker = pick(POOLS[rarity], R), s = STOCKS[ticker];
   const [lo, hi] = t.values[rarity];
-  const value = Math.round(rand(lo, hi) * 100) / 100;
+  const value = Math.round(rand(lo, hi, R) * 100) / 100;
   return { rarity, ticker, company: s.name, value, tier: tierKey, mult: value / t.price };
 }
 
@@ -133,3 +137,12 @@ export function evOf(tierKey, jackpot = 0, luckBoost = 0) {
 }
 
 export function sharesFor(ticker, usd) { return STOCKS[ticker] ? usd / STOCKS[ticker].price : 0; }
+
+/* the EXACT tables the server draws against — served to the provable-fairness verifier so it
+   recomputes with the same numbers (the frontend's display TIERS are marketing-rounded and differ).
+   Only the fields a recompute needs: per-tier price/odds/values + the ticker pools. */
+export function drawConfig() {
+  const tiers = {};
+  for (const [k, t] of Object.entries(TIERS)) tiers[k] = { price: t.price, odds: t.odds, values: t.values };
+  return { tiers, pools: POOLS };
+}
